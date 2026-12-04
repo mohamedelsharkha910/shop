@@ -1,0 +1,53 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجر أبو قاسم</title>
+<style>
+:root{--g:#0b7a3b;--bg:#f6f7f8}*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#222}
+header{background:var(--g);color:#fff;padding:14px;text-align:center;font-size:22px}
+.wrap{max-width:900px;margin:auto;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+.card{background:#fff;border-radius:10px;padding:8px;box-shadow:0 1px 3px #0002;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:#fff}
+.card h3{font-size:14px;margin:6px 0}.price{color:var(--g);font-weight:bold;font-size:17px}
+.card p{font-size:12px;color:#555;flex:1}
+button{background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px;width:100%;font-size:15px}
+form{background:#fff;padding:14px;border-radius:10px;margin-top:14px;display:none}
+input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit}
+.note{background:#fff8e1;padding:10px;border-radius:8px;font-size:14px;margin:6px 0}
+.sum{background:#e8f5e9;padding:10px;border-radius:8px;margin:6px 0;font-size:15px}
+a.fb{display:block;text-align:center;margin-top:14px;color:#1877f2;font-weight:bold}
+footer{text-align:center;color:#777;font-size:12px;padding:20px}
+</style></head><body>
+<header>متجر أبو قاسم</header>
+<div class="wrap">
+<div class="note">الدفع عند الاستلام: بتدفع للمندوب لما الطلب يوصلك. الشحن بيتحسب حسب المحافظة وبنأكد معاك الإجمالي قبل ما الطلب يتشحن. التوصيل <span id="days"></span>.</div>
+<div id="list" class="grid"></div>
+<form id="f">
+<h3>اطلب: <span id="pname"></span></h3>
+<input id="n" placeholder="الاسم بالكامل" required>
+<input id="ph" placeholder="رقم الموبايل (01xxxxxxxxx)" inputmode="tel" required pattern="01[0-9]{9}">
+<select id="gov" required><option value="">المحافظة</option></select>
+<textarea id="addr" rows="3" placeholder="العنوان بالتفصيل (المدينة، الشارع، رقم المبنى، علامة مميزة)" required></textarea>
+<div class="sum" id="sum"></div>
+<button>ابعت الطلب على واتساب</button>
+<a class="fb" id="fbf" style="display:none" target="_blank" rel="noopener">أو كلمنا على ماسنجر</a>
+</form>
+<a class="fb" id="fb" style="display:none" target="_blank" rel="noopener">صفحتنا على فيسبوك: ابعتلنا رسالة</a>
+</div>
+<footer>الأسعار بالجنيه المصري. السعر النهائي = سعر المنتج + شحن المحافظة، ويُدفع عند الاستلام.</footer>
+<script src="config.js"></script><script src="products.js"></script>
+<script>
+const C=CONFIG,P=PRODUCTS;let cur=null;const $=id=>document.getElementById(id);
+$("days").textContent=C.deliveryDays;
+if(C.facebookPage){["fb","fbf"].forEach(i=>{$(i).href=C.facebookPage;$(i).style.display="block"})}
+Object.keys(C.fees).forEach(g=>$("gov").add(new Option(g,g)));
+$("list").innerHTML=P.map((p,i)=>`<div class="card"><img src="${p.image}" alt="${p.name}" loading="lazy"><h3>${p.name}</h3><div class="price">${p.price} ج.م</div><p>${p.desc}</p><button type="button" onclick="pick(${i})">اطلب الآن</button></div>`).join("");
+function total(){return cur?cur.price+(C.fees[$("gov").value]||0):0}
+function upd(){const g=$("gov").value;$("sum").innerHTML=cur?(g?`المنتج: ${cur.price} ج.م<br>الشحن (${g}): ${C.fees[g]} ج.م<br><b>الإجمالي عند الاستلام: ${total()} ج.م</b>`:`المنتج: ${cur.price} ج.م. اختار المحافظة عشان يظهر الشحن.`):""}
+function pick(i){cur=P[i];$("pname").textContent=cur.name+" ("+cur.price+" ج.م)";$("f").style.display="block";upd();$("f").scrollIntoView()}
+$("gov").onchange=upd;
+$("f").onsubmit=e=>{e.preventDefault();const g=$("gov").value;
+const t=encodeURIComponent(`طلب جديد من متجر أبو قاسم\nالمنتج: ${cur.name} (${cur.id})\nالسعر: ${cur.price} ج.م\nالشحن (${g}): ${C.fees[g]} ج.م\nالإجمالي عند الاستلام: ${total()} ج.م\nالاسم: ${$("n").value}\nالموبايل: ${$("ph").value}\nالمحافظة: ${g}\nالعنوان: ${$("addr").value}`);
+location.href=`https://wa.me/${C.orderWhatsapp}?text=${t}`};
+</script></body></html>
