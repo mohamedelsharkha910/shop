@@ -1,7 +1,7 @@
 window.CONFIG = {
   storeName: "متجر أبو قاسم",
   orderWhatsapp: "201016958241",
-  formEndpoint: "mohamed.elsharkhaaa@gmail.com",  // FormSubmit
+  formEndpoint: "c976426fa485a0a976daff5c5ee3e97b",  // FormSubmit
   facebookPage: "",   // رابط صفحة الفيسبوك بعد إنشائها
   deliveryDays: "من 2 إلى 3 أيام عمل (حسب المحافظة)",
   // رسوم الشحن الحقيقية حسب المحافظة (من مكسب، 2026-12-04)
