@@ -28,6 +28,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:20px}
 <input id="n" placeholder="الاسم بالكامل" required>
 <input id="ph" placeholder="رقم الموبايل (01xxxxxxxxx)" inputmode="tel" required pattern="01[0-9]{9}">
 <select id="gov" required><option value="">المحافظة</option></select>
+<input id="city" placeholder="المدينة / المركز" required>
 <textarea id="addr" rows="3" placeholder="العنوان بالتفصيل (المدينة، الشارع، رقم المبنى، علامة مميزة)" required></textarea>
 <div class="sum" id="sum"></div>
 <button>ابعت الطلب على واتساب</button>
@@ -47,7 +48,10 @@ function total(){return cur?cur.price+(C.fees[$("gov").value]||0):0}
 function upd(){const g=$("gov").value;$("sum").innerHTML=cur?(g?`المنتج: ${cur.price} ج.م<br>الشحن (${g}): ${C.fees[g]} ج.م<br><b>الإجمالي عند الاستلام: ${total()} ج.م</b>`:`المنتج: ${cur.price} ج.م. اختار المحافظة عشان يظهر الشحن.`):""}
 function pick(i){cur=P[i];$("pname").textContent=cur.name+" ("+cur.price+" ج.م)";$("f").style.display="block";upd();$("f").scrollIntoView()}
 $("gov").onchange=upd;
-$("f").onsubmit=e=>{e.preventDefault();const g=$("gov").value;
-const t=encodeURIComponent(`طلب جديد من متجر أبو قاسم\nالمنتج: ${cur.name} (${cur.id})\nالسعر: ${cur.price} ج.م\nالشحن (${g}): ${C.fees[g]} ج.م\nالإجمالي عند الاستلام: ${total()} ج.م\nالاسم: ${$("n").value}\nالموبايل: ${$("ph").value}\nالمحافظة: ${g}\nالعنوان: ${$("addr").value}`);
-location.href=`https://wa.me/${C.orderWhatsapp}?text=${t}`};
+$("f").onsubmit=async e=>{e.preventDefault();const g=$("gov").value;
+const msg=`طلب جديد من متجر أبو قاسم\nالمنتج: ${cur.name} (${cur.id})\nالسعر: ${cur.price} ج.م\nالشحن (${g}): ${C.fees[g]} ج.م\nالإجمالي عند الاستلام: ${total()} ج.م\nالاسم: ${$("n").value}\nالموبايل: ${$("ph").value}\nالمحافظة: ${g}\nالمدينة: ${$("city").value}\nالعنوان: ${$("addr").value}`;
+const b=e.target.querySelector("button");b.disabled=true;b.textContent="جاري الإرسال...";
+try{const c=new AbortController();setTimeout(()=>c.abort(),5000);
+await fetch("https://formsubmit.co/ajax/"+C.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},signal:c.signal,body:JSON.stringify({_subject:"طلب جديد: "+cur.name+" - "+$("n").value,_captcha:"false",_template:"table",name:$("n").value,phone:$("ph").value,governorate:g,city:$("city").value,address:$("addr").value,product:cur.name+" ("+cur.id+")",product_price:cur.price,shipping:C.fees[g],total_on_delivery:total(),order_text:msg})})}catch(x){}
+location.href=`https://wa.me/${C.orderWhatsapp}?text=${encodeURIComponent(msg)}`};
 </script></body></html>
